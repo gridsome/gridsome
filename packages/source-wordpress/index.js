@@ -57,6 +57,9 @@ class WordPressSource {
     const addCollection = actions.addCollection || actions.addContentType
 
     for (const type in data) {
+      if (["wp_global_styles", "nav_menu", "nav_menu_item", "wp_template", "wp_template_part"].includes(type)) {
+        continue;
+      }
       const options = data[type]
 
       this.restBases.posts[type] = trimStart(options.rest_base, '/')
@@ -127,6 +130,9 @@ class WordPressSource {
 
     for (const type in this.restBases.posts) {
       const restBase = this.restBases.posts[type]
+      if (restBase.includes("(?P<")) {
+        continue;
+      }
       const typeName = this.createTypeName(type)
       const posts = getCollection(typeName)
 
@@ -264,7 +270,7 @@ class WordPressSource {
 
     for (const key in fields) {
       if (key.startsWith('_')) continue // skip links and embeds etc
-      res[camelCase(key)] = this.normalizeFieldValue(fields[key])
+      res[camelCase(key).replace(/[@]+/g, '_')] = this.normalizeFieldValue(fields[key])
     }
 
     return res
