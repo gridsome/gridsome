@@ -11,6 +11,9 @@ module.exports = async function (source, map) {
   if (typeof options.imageWidths === 'string') {
     options.imageWidths = options.imageWidths.split(',').map(Number)
   }
+  if (typeof options.retina !== 'undefined') {
+    options.retina = options.retina === true || options.retina === '' || options.retina === 'true'
+  }
   if (typeof options.blur !== 'undefined') {
     options.blur = parseInt(options.blur, 10)
   }

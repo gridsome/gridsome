@@ -118,6 +118,24 @@ test('resize image by width attribute', async () => {
   expect(result.srcset[0]).toEqual('/assets/static/1000x600.6b65613.test.png 300w')
 })
 
+test('generate retina image candidates by width attribute', async () => {
+  const filePath = path.resolve(context, 'assets/1000x600.png')
+  const queue = new AssetsQueue({ context, config: baseconfig })
+
+  const result = await queue.add(filePath, { width: 300, retina: true })
+
+  expect(queue.images.queue).toHaveLength(2)
+  expect(result.size).toMatchObject({ width: 300, height: 180 })
+  expect(result.src).toEqual(result.sets[1].src)
+  expect(result.sizes).toEqual('(max-width: 300px) 100vw, 300px')
+  expect(result.sets).toHaveLength(2)
+  expect(result.srcset).toHaveLength(2)
+  expect(result.sets[0].width).toEqual(300)
+  expect(result.sets[1].width).toEqual(600)
+  expect(result.srcset[0]).toMatch(/ 300w$/)
+  expect(result.srcset[1]).toMatch(/ 600w$/)
+})
+
 test('resize image by width and height attribute', async () => {
   const filePath = path.resolve(context, 'assets/1000x600.png')
   const queue = new AssetsQueue({ context, config: baseconfig })

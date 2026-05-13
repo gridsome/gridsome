@@ -123,7 +123,8 @@ exports.imageType = {
     position: { type: 'ImagePosition', description: 'Position of the visible part for \'cover\' or \'contain\'', defaultValue: 'center' },
     quality: { type: 'Int', description: 'Quality (default: 75)' },
     blur: { type: 'Int', description: 'Blur level for base64 string' },
-    background: { type: 'String', description: 'Background color for \'contain\''}
+    background: { type: 'String', description: 'Background color for \'contain\''},
+    retina: { type: 'Boolean', description: 'Generate image candidates up to twice the requested display size' }
   },
   async resolve (obj, args, context, { fieldName }) {
     const value = obj[fieldName]

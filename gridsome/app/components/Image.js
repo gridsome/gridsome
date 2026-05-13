@@ -14,7 +14,8 @@ export default {
     background: { type: String, default: '' },
     blur: { type: String, default: '' },
     immediate: { type: Boolean, default: false },
-    imageWidths: { type: String, default: undefined }
+    imageWidths: { type: String, default: undefined },
+    retina: { type: Boolean, default: false }
   },
 
   render: (h, { data, props }) => {
