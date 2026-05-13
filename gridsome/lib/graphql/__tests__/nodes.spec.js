@@ -541,6 +541,7 @@ test('process image types in schema', async () => {
       image
       image2
       image3 (width: 300, quality: 100, blur: 0)
+      imageRetina: image3 (width: 300, quality: 100, blur: 0, retina: true)
       image4
       image5
       images (width: 300, quality: 100, blur: 0)
@@ -564,6 +565,10 @@ test('process image types in schema', async () => {
   expect(data.testPost.image3.size).toMatchObject({ width: 300, height: 215 })
   expect(data.testPost.image3.sizes).toEqual('(max-width: 300px) 100vw, 300px')
   expect(data.testPost.image3.srcset).toHaveLength(1)
+  expect(data.testPost.imageRetina.size).toMatchObject({ width: 300, height: 215 })
+  expect(data.testPost.imageRetina.srcset).toHaveLength(2)
+  expect(data.testPost.imageRetina.srcset[0]).toMatch(/ 300w$/)
+  expect(data.testPost.imageRetina.srcset[1]).toMatch(/ 349w$/)
   expect(data.testPost.image4).toEqual('dir/to/350x250.png')
   expect(data.testPost.image5).toEqual('350x250.png')
   expect(data.testPost.images).toHaveLength(2)

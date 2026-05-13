@@ -89,6 +89,9 @@ class ImageProcessQueue {
     }
 
     const { imageWidth, imageHeight } = computeScaledImageSize(originalSize, options, maxImageWidth)
+    const sourceImageWidth = options.retina === true
+      ? computeRetinaImageWidth(originalSize, { width: imageWidth, height: imageHeight }, maxImageWidth)
+      : imageWidth
 
     let imageWidths = options.imageWidths || [480, 1024, 1920, 2560]
 
@@ -96,16 +99,24 @@ class ImageProcessQueue {
       imageWidths = imageWidths.split(',')
     }
 
-    let imageSizes = imageWidths.filter(size => size <= imageWidth)
+    let imageSizes = imageWidths.filter(size => size <= sourceImageWidth)
     const maxWidth = Math.max(...imageSizes, 0)
+    const requiredImageSizes = []
 
     if (!options.imageWidths) {
-      if (imageWidth > maxWidth || imageSizes.length === 0) {
-        imageSizes.push(imageWidth)
+      if (options.retina === true && imageWidth < sourceImageWidth) {
+        requiredImageSizes.push(imageWidth)
       }
 
+      if (sourceImageWidth > maxWidth || imageSizes.length === 0) {
+        requiredImageSizes.push(sourceImageWidth)
+      }
+
+      imageSizes.push(...requiredImageSizes)
+      imageSizes = Array.from(new Set(imageSizes)).sort((a, b) => a - b)
+
       imageSizes = reject(imageSizes, (width, i, arr) => {
-        return arr[i + 1] - width < minSizeDistance
+        return !requiredImageSizes.includes(width) && arr[i + 1] - width < minSizeDistance
       })
     }
 
@@ -299,6 +310,26 @@ function computeScaledImageSize (originalSize, options, maxImageWidth) {
   }
 
   return { imageWidth, imageHeight }
+}
+
+function computeRetinaImageWidth (originalSize, imageSize, maxImageWidth) {
+  const scaleLimits = [2]
+
+  if (imageSize.width > 0) {
+    scaleLimits.push(originalSize.width / imageSize.width)
+
+    if (maxImageWidth) {
+      scaleLimits.push(maxImageWidth / imageSize.width)
+    }
+  }
+
+  if (imageSize.height > 0) {
+    scaleLimits.push(originalSize.height / imageSize.height)
+  }
+
+  const scale = Math.max(1, Math.min(...scaleLimits.filter(Number.isFinite)))
+
+  return Math.round(imageSize.width * scale)
 }
 
 ImageProcessQueue.uid = 0
