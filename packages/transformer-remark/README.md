@@ -37,7 +37,7 @@ module.exports = {
 
 ## Add additional plugins
 
-By default this plugin comes with `remark-slug`, `remark-autolink-headings`, `remark-external-links`, `remark-squeeze-paragraphs` and `remark-fix-guillemets` included. Add any additional [Remark plugin](https://github.com/remarkjs/remark/blob/main/doc/plugins.md#list-of-plugins) with a `plugins` option. Included plugins can also be disabled if needed. See more info below.
+By default this plugin comes with `remark-slug`, `remark-autolink-headings`, `remark-external-links`, `remark-squeeze-paragraphs`, `remark-fix-guillemets`, table of contents, and custom containers included. Add any additional [Remark plugin](https://github.com/remarkjs/remark/blob/main/doc/plugins.md#list-of-plugins) with a `plugins` option. Included plugins can also be disabled if needed. See more info below.
 
 The following example adds the `remark-attr` plugin globally if it is installed in your project.
 
@@ -97,6 +97,20 @@ Options to pass through to [gray-matter][] for parsing front matter.
 - Default: `true`
 
 Remove empty (or white-space only) paragraphs.
+
+#### tableOfContents
+
+- Type: `boolean`
+- Default: `true`
+
+Replace a `[[toc]]` paragraph with a list of links to the current page headings. This option requires `slug` to be enabled.
+
+#### customBlocks
+
+- Type: `boolean`
+- Default: `true`
+
+Support VuePress-style custom containers: `::: tip`, `::: warning`, `::: danger`, and `::: details`.
 
 #### externalLinks
 
