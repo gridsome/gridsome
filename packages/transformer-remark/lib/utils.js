@@ -52,6 +52,10 @@ exports.createPlugins = function (options, localOptions) {
     plugins.push('remark-squeeze-paragraphs')
   }
 
+  if (options.customBlocks !== false) {
+    plugins.push(require('./plugins/customBlocks'))
+  }
+
   if (options.externalLinks !== false) {
     plugins.push(['remark-external-links', {
       target: options.externalLinksTarget,
@@ -73,6 +77,10 @@ exports.createPlugins = function (options, localOptions) {
       },
       ...options.autolinkHeadings
     }])
+  }
+
+  if (options.tableOfContents !== false && options.slug !== false) {
+    plugins.push(require('./plugins/tableOfContents'))
   }
 
   plugins.push(...userPlugins)

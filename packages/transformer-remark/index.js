@@ -4,6 +4,7 @@ const parse = require('gray-matter')
 const remarkHtml = require('remark-html')
 const remarkParse = require('remark-parse')
 const sanitizeHTML = require('sanitize-html')
+const sanitizeSchema = require('hast-util-sanitize/lib/github')
 const { defaultsDeep } = require('lodash')
 
 const cache = new LRU({ max: 1000 })
@@ -156,11 +157,23 @@ class RemarkTransformer {
     const processor = unified().data('transformer', this)
     const plugins = createPlugins(this.options, options)
     const config = this.options.config || {}
+    const stringifierOptions = {
+      sanitize: {
+        ...sanitizeSchema,
+        attributes: {
+          ...sanitizeSchema.attributes,
+          '*': sanitizeSchema.attributes['*'].concat(['className'])
+        }
+      }
+    }
 
-    return processor
+    processor
       .use(remarkParse, config)
       .use(plugins)
-      .use(options.stringifier || remarkHtml)
+
+    return options.stringifier
+      ? processor.use(options.stringifier)
+      : processor.use(remarkHtml, stringifierOptions)
   }
 
   _nodeToAST (node) {
