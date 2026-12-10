@@ -89,6 +89,14 @@ class ImageProcessQueue {
     }
 
     const { imageWidth, imageHeight } = computeScaledImageSize(originalSize, options, maxImageWidth)
+    const candidateWidth = options.retina === true
+      ? Math.floor(Math.min(
+        imageWidth * 2,
+        maxImageWidth,
+        originalSize.width,
+        options.height ? originalSize.height * imageWidth / imageHeight : Infinity
+      ))
+      : imageWidth
 
     let imageWidths = options.imageWidths || [480, 1024, 1920, 2560]
 
@@ -96,17 +104,21 @@ class ImageProcessQueue {
       imageWidths = imageWidths.split(',')
     }
 
-    let imageSizes = imageWidths.filter(size => size <= imageWidth)
+    let imageSizes = imageWidths.filter(size => size <= candidateWidth)
     const maxWidth = Math.max(...imageSizes, 0)
 
     if (!options.imageWidths) {
-      if (imageWidth > maxWidth || imageSizes.length === 0) {
-        imageSizes.push(imageWidth)
+      if (candidateWidth > maxWidth || imageSizes.length === 0) {
+        imageSizes.push(candidateWidth)
       }
 
       imageSizes = reject(imageSizes, (width, i, arr) => {
         return arr[i + 1] - width < minSizeDistance
       })
+
+      if (options.retina === true && imageWidth < candidateWidth) {
+        imageSizes = [...new Set(imageSizes.concat(imageWidth))].sort((a, b) => a - b)
+      }
     }
 
     // validate color string

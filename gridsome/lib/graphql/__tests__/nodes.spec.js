@@ -496,6 +496,31 @@ test('transformer should resolve absolute paths', async () => {
   )
 })
 
+test('retina image arguments preserve display dimensions', async () => {
+  const posts = api.store.addCollection('TestPost')
+  posts.addNode({
+    id: '1',
+    internal: {
+      mimeType: 'application/json',
+      origin: `${context}/assets/file.md`,
+      content: JSON.stringify({ image: './1000x600.png' })
+    }
+  })
+
+  const { errors, data } = await createSchemaAndExecute(`{
+    testPost (id: "1") {
+      retina: image (width: 300, retina: true)
+      normal: image (width: 300, retina: false)
+    }
+  }`)
+
+  expect(errors).toBeUndefined()
+  expect(data.testPost.retina.size).toEqual(data.testPost.normal.size)
+  expect(data.testPost.retina.size).toMatchObject({ width: 300, height: 180 })
+  expect(data.testPost.retina.srcset.join(',')).toContain('600w')
+  expect(data.testPost.normal.srcset.join(',')).not.toContain('600w')
+})
+
 test('process image types in schema', async () => {
   const posts = api.store.addCollection('TestPost')
 
