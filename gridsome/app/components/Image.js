@@ -14,6 +14,7 @@ export default {
     background: { type: String, default: '' },
     blur: { type: String, default: '' },
     immediate: { type: Boolean, default: false },
+    retina: { type: Boolean, default: false },
     imageWidths: { type: String, default: undefined }
   },
 

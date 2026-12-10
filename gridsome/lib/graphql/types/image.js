@@ -119,6 +119,7 @@ exports.imageType = {
   args: {
     width: { type: 'Int', description: 'Width' },
     height: { type: 'Int', description: 'Height' },
+    retina: { type: 'Boolean', description: 'Generate image candidates up to 2x the display dimensions without upscaling the source' },
     fit: { type: 'ImageFit', description: 'Fit', defaultValue: 'cover' },
     position: { type: 'ImagePosition', description: 'Position of the visible part for \'cover\' or \'contain\'', defaultValue: 'center' },
     quality: { type: 'Int', description: 'Quality (default: 75)' },

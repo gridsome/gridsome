@@ -52,6 +52,21 @@ Build websites using latest web tech tools that developers love - Vue.js, GraphQ
 1. Create `.vue` components in the `./src/pages` directory to create pages
 2. Use `gridsome build` to generate static files in a `./dist` folder
 
+### Retina images
+
+Use the static `retina` attribute to generate image candidates up to twice the
+display width, while keeping the rendered dimensions unchanged:
+
+```vue
+<g-image src="~/assets/photo.jpg" width="300" retina />
+```
+
+GraphQL image fields also accept `image(width: 300, retina: true)`. Candidates
+are limited by the source dimensions and `maxImageWidth`; explicit crop heights
+are scaled with each candidate. Custom `imageWidths` lists remain authoritative.
+Omitting `retina`, or passing `false`, preserves the existing behavior. Static
+image options are processed at build time, not through dynamically bound props.
+
 ### Learn more
 
 - [How it works](https://gridsome.org/docs/how-it-works)

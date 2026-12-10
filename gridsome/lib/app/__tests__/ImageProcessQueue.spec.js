@@ -118,6 +118,115 @@ test('resize image by width attribute', async () => {
   expect(result.srcset[0]).toEqual('/assets/static/1000x600.6b65613.test.png 300w')
 })
 
+describe('retina image candidates', () => {
+  const filePath = path.resolve(context, 'assets/1000x600.png')
+
+  test('keeps display dimensions while offering 1x and 2x candidates', async () => {
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const result = await queue.add(filePath, { width: 300, retina: true })
+
+    expect(result.size).toEqual({ width: 300, height: 180 })
+    expect(result.sets.map(set => set.width)).toEqual([300, 600])
+    expect(result.srcset[1]).toMatch(/ 600w$/)
+    expect(result.sizes).toEqual('(max-width: 300px) 100vw, 300px')
+    expect(result.imageHTML).toContain('width="300" height="180"')
+    expect(result.noscriptHTML).toContain('width="300" height="180"')
+  })
+
+  test('scales explicit crop height with the candidate width', async () => {
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const result = await queue.add(filePath, { width: 300, height: 100, retina: true })
+    expect(result.size).toEqual({ width: 300, height: 100 })
+    expect(result.sets[result.sets.length - 1]).toMatchObject({ width: 600, height: 200 })
+  })
+
+  test.each([
+    [{ width: 700 }, 1000],
+    [{ width: 300, height: 400 }, 450]
+  ])('does not upscale the original image with %p', async (options, width) => {
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const result = await queue.add(filePath, { ...options, retina: true })
+    expect(Math.max(...result.sets.map(set => set.width))).toEqual(width)
+  })
+
+  test('respects the configured maximum image width', async () => {
+    const config = { ...baseconfig, maxImageWidth: 500 }
+    const queue = new AssetsQueue({ context, config })
+    const result = await queue.add(filePath, { width: 300, retina: true })
+    expect(result.size.width).toEqual(300)
+    expect(Math.max(...result.sets.map(set => set.width))).toEqual(500)
+  })
+
+  test('keeps explicit candidate lists authoritative', async () => {
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const result = await queue.add(filePath, {
+      width: 300, retina: true, imageWidths: [150, 300, 600, 900]
+    })
+    expect(result.sets.map(set => set.width)).toEqual([150, 300, 600])
+  })
+
+  test('false and omitted options preserve the same candidate files', async () => {
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const normal = await queue.add(filePath, { width: 300 })
+    const disabled = await queue.add(filePath, { width: 300, retina: false })
+    expect(disabled.sets).toEqual(normal.sets)
+    expect(disabled.size).toEqual(normal.size)
+  })
+
+  test('static template attributes reach the image queue as booleans', async () => {
+    const assets = require('../../webpack/modules/assets')
+    const { parseQuery } = require('loader-utils')
+    const node = { tag: 'g-image', attrs: [
+      { name: 'src', value: '"./1000x600.png"' },
+      { name: 'width', value: '"300"' },
+      { name: 'retina', value: '""' }
+    ] }
+    assets().postTransformNode(node)
+    const query = node.attrs[0].value.match(/\?g-image&[^"']+/)[0]
+    const options = parseQuery(query)
+    expect(options.retina).toBe(true)
+    const queue = new AssetsQueue({ context, config: baseconfig })
+    const result = await queue.add(filePath, options)
+    expect(result.sets.map(set => set.width)).toEqual([300, 600])
+  })
+
+  test('writes a real 2x image without changing display dimensions', async () => {
+    const os = require('os')
+    const sharp = require('sharp')
+    const { processImage } = require('../../workers/image-processor')
+    const output = await fs.mkdtemp(path.join(os.tmpdir(), 'gridsome-retina-'))
+    try {
+      const config = { ...baseconfig, imagesDir: output }
+      const queue = new AssetsQueue({ context, config })
+      const result = await queue.add(path.resolve(context, 'assets/1000x600.jpg'), {
+        width: 300, retina: true
+      })
+      const candidate = queue.images.queue.find(image => image.options.width === 600)
+      const destPath = path.join(output, candidate.filename)
+      await processImage({ ...candidate, destPath, imagesConfig: config.images })
+      const metadata = await sharp(destPath).metadata()
+      expect(metadata).toMatchObject({ width: 600, height: 360 })
+      expect(result.size).toMatchObject({ width: 300, height: 180 })
+    } finally {
+      await fs.remove(output)
+    }
+  })
+
+  test('serve-mode URLs request the physical dimensions', async () => {
+    const originalMode = process.env.GRIDSOME_MODE
+    process.env.GRIDSOME_MODE = 'serve'
+    try {
+      const queue = new AssetsQueue({ context, config: baseconfig })
+      const result = await queue.add(filePath, { width: 300, retina: true })
+      expect(result.src).toContain('width=600')
+      expect(result.size.width).toEqual(300)
+    } finally {
+      if (originalMode === undefined) delete process.env.GRIDSOME_MODE
+      else process.env.GRIDSOME_MODE = originalMode
+    }
+  })
+})
+
 test('resize image by width and height attribute', async () => {
   const filePath = path.resolve(context, 'assets/1000x600.png')
   const queue = new AssetsQueue({ context, config: baseconfig })
